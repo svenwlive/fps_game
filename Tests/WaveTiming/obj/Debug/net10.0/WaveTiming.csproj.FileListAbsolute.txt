@@ -1,0 +1,15 @@
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\bin\Debug\net10.0\WaveTiming.exe
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\bin\Debug\net10.0\WaveTiming.deps.json
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\bin\Debug\net10.0\WaveTiming.runtimeconfig.json
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\bin\Debug\net10.0\WaveTiming.dll
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\bin\Debug\net10.0\WaveTiming.pdb
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\WaveTiming.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\WaveTiming.AssemblyInfoInputs.cache
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\WaveTiming.AssemblyInfo.cs
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\WaveTiming.csproj.CoreCompileInputs.cache
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\WaveTiming.sourcelink.json
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\WaveTiming.dll
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\refint\WaveTiming.dll
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\WaveTiming.pdb
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\WaveTiming.genruntimeconfig.cache
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\WaveTiming\obj\Debug\net10.0\ref\WaveTiming.dll

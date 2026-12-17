@@ -9,6 +9,15 @@ public sealed class WaveProgress
     public int RemainingEnemies { get; private set; }
     public WaveState State { get; private set; }
     public float WaitRemaining { get; private set; }
+    public float CurrentWaveDuration { get; private set; }
+    public float LastWaveDuration { get; private set; }
+    public float TotalDuration { get; private set; }
+
+    public static string FormatDuration(float seconds)
+    {
+        var time = TimeSpan.FromSeconds(Math.Max(0f, seconds));
+        return string.Format("{0:00}:{1:00}.{2}", (int)time.TotalMinutes, time.Seconds, time.Milliseconds / 100);
+    }
 
     public WaveProgress(int baselineEnemies)
     {
@@ -23,6 +32,7 @@ public sealed class WaveProgress
         if (State != WaveState.Active || RemainingEnemies <= 0) return;
         RemainingEnemies--;
         if (RemainingEnemies != 0) return;
+        LastWaveDuration = CurrentWaveDuration;
         if (WaveNumber == 5) State = WaveState.Victory;
         else { State = WaveState.Waiting; WaitRemaining = 5f; }
     }
@@ -41,12 +51,15 @@ public sealed class WaveProgress
 
     public void AdvanceTime(float seconds)
     {
-        if (State != WaveState.Waiting || seconds <= 0f) return;
+        if (seconds <= 0f || State == WaveState.Victory || State == WaveState.Defeat) return;
+        TotalDuration += seconds;
+        if (State == WaveState.Active) { CurrentWaveDuration += seconds; return; }
         WaitRemaining -= seconds;
         if (WaitRemaining > 0.00001f) return;
         WaveNumber++;
         WaveSize = WaveNumber == 2 ? WaveSize * 2 : WaveSize + 5;
         RemainingEnemies = WaveSize;
+        CurrentWaveDuration = 0f;
         WaitRemaining = 0f;
         State = WaveState.Active;
     }

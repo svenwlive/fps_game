@@ -64,8 +64,13 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    public void ShowVictory()
+    float victoryDuration;
+    float finalWaveDuration;
+    public void ShowVictory(float totalDuration, float waveDuration)
     {
+        if (gameOver) return;
+        victoryDuration = totalDuration;
+        finalWaveDuration = waveDuration;
         EndGame(true);
     }
 
@@ -93,7 +98,7 @@ public class PlayerHealth : MonoBehaviour
         if (!gameOver) return;
 
         float width = Mathf.Min(440f, Screen.width - 20f);
-        float height = Mathf.Min(220f, Screen.height - 20f);
+        float height = Mathf.Min(300f, Screen.height - 20f);
         float x = (Screen.width - width) / 2f;
         float y = (Screen.height - height) / 2f;
         GUI.Box(new Rect(x, y, width, height), "");
@@ -101,10 +106,17 @@ public class PlayerHealth : MonoBehaviour
         title.alignment = TextAnchor.MiddleCenter;
         title.fontSize = Mathf.RoundToInt(Mathf.Clamp(height * 0.2f, 20f, 44f));
         title.normal.textColor = Color.white;
-        GUI.Label(new Rect(x, y + height * 0.12f, width, height * 0.35f), victory ? "VICTORY" : "GAME OVER", title);
+        GUI.Label(new Rect(x, y + height * 0.06f, width, height * 0.24f), victory ? "VICTORY" : "GAME OVER", title);
+        if (victory)
+        {
+            var timeStyle = new GUIStyle(title);
+            timeStyle.fontSize = Mathf.RoundToInt(Mathf.Clamp(height * 0.10f, 16f, 24f));
+            GUI.Label(new Rect(x, y + height * 0.34f, width, height * 0.12f), "Wave 5: " + WaveProgress.FormatDuration(finalWaveDuration), timeStyle);
+            GUI.Label(new Rect(x, y + height * 0.50f, width, height * 0.12f), "Total time: " + WaveProgress.FormatDuration(victoryDuration), timeStyle);
+        }
         var button = new GUIStyle(GUI.skin.button);
         button.fontSize = Mathf.RoundToInt(Mathf.Clamp(height * 0.12f, 16f, 26f));
-        if (GUI.Button(new Rect(x + width * 0.2f, y + height * 0.58f, width * 0.6f, height * 0.25f), "Restart", button))
+        if (GUI.Button(new Rect(x + width * 0.2f, y + height * 0.70f, width * 0.6f, height * 0.20f), "Restart", button))
         {
             gameOver = false;
             Time.timeScale = 1f;

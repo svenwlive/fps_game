@@ -85,6 +85,14 @@ public sealed class WaveDirector : MonoBehaviour
     void LateUpdate()
     {
         if (progress == null) return;
+        bool wasWaiting = progress.State == WaveState.Waiting;
+        progress.AdvanceTime(Time.deltaTime);
+        if (wasWaiting && progress.State == WaveState.Active)
+        {
+            unspawned = progress.WaveSize;
+            nextSpawn = 0;
+            SpawnWave();
+        }
         foreach (var contact in pending)
         {
             if (contact.HasValue) progress.EnemyContact(contact.Value);
@@ -93,19 +101,11 @@ public sealed class WaveDirector : MonoBehaviour
         pending.Clear();
         if (progress.State == WaveState.Victory)
         {
-            player.ShowVictory();
+            player.ShowVictory(progress.TotalDuration, progress.LastWaveDuration);
             return;
         }
         if (progress.State == WaveState.Active && unspawned > 0 && Time.time >= retrySpawnAt)
             SpawnWave();
-        if (progress.State != WaveState.Waiting) return;
-        progress.AdvanceTime(Time.deltaTime);
-        if (progress.State == WaveState.Active)
-        {
-            unspawned = progress.WaveSize;
-            nextSpawn = 0;
-            SpawnWave();
-        }
     }
 
     void SpawnWave()
@@ -173,13 +173,16 @@ public sealed class WaveDirector : MonoBehaviour
         {
             style.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.06f), 24, 52);
             string countdown = "Next wave in " + Mathf.CeilToInt(progress.WaitRemaining);
-            float panelWidth = Mathf.Min(Screen.width, style.CalcSize(new GUIContent(countdown)).x + 48f);
-            var panel = new Rect((Screen.width - panelWidth) * 0.5f, Screen.height * 0.42f, panelWidth, 70f);
+            string waveTime = "Wave " + progress.WaveNumber + " time: " + WaveProgress.FormatDuration(progress.LastWaveDuration);
+            float panelWidth = Mathf.Min(Screen.width, Mathf.Max(style.CalcSize(new GUIContent(countdown)).x, style.CalcSize(new GUIContent(waveTime)).x) + 48f);
+            var panel = new Rect((Screen.width - panelWidth) * 0.5f, Screen.height * 0.42f, panelWidth, 120f);
             Color previousColor = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.72f);
             GUI.DrawTexture(panel, Texture2D.whiteTexture);
             GUI.color = previousColor;
-            GUI.Label(panel, countdown, style);
+            GUI.Label(new Rect(panel.x, panel.y, panel.width, 65f), countdown, style);
+            style.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.035f), 18, 32);
+            GUI.Label(new Rect(panel.x, panel.y + 65f, panel.width, 45f), waveTime, style);
         }
     }
 
