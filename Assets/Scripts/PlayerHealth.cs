@@ -15,7 +15,8 @@ public class PlayerHealth : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        HealthUpdate(); //syncronize health display at start
+        // Keep the serialized scene reference, but do not draw the old fixed-position HUD.
+        if (HealthText != null) HealthText.enabled = false;
     }
 
     // Update is called once per frame
@@ -32,7 +33,6 @@ public class PlayerHealth : MonoBehaviour
             var enemy = col.GetComponentInParent<WaveEnemy>();
             if (enemy != null && !enemy.TryContact()) return;
             health--;
-            HealthUpdate();
             if (enemy != null)
             {
                 enemy.ReportContact(health > 0);
@@ -49,7 +49,6 @@ public class PlayerHealth : MonoBehaviour
         if (col.GetComponentInParent<SpikeHazard>() != null)
         {
             health--;
-            HealthUpdate();
             if (health <= 0)
             {
                 ShowGameOver();
@@ -59,7 +58,6 @@ public class PlayerHealth : MonoBehaviour
         if (col.CompareTag("Healthpack"))
         {
             health++;
-            HealthUpdate();
             Destroy(col.gameObject); //destroy healthpack on contact after receiving health
         }
     }
@@ -95,7 +93,23 @@ public class PlayerHealth : MonoBehaviour
 
     void OnGUI()
     {
-        if (!gameOver) return;
+        if (!gameOver)
+        {
+            var healthStyle = new GUIStyle(GUI.skin.label);
+            healthStyle.alignment = TextAnchor.MiddleLeft;
+            healthStyle.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.035f), 18, 32);
+            healthStyle.normal.textColor = Color.white;
+            string text = "Health: " + health;
+            float panelWidth = Mathf.Min(Screen.width - 20f, healthStyle.CalcSize(new GUIContent(text)).x + 24f);
+            float panelHeight = healthStyle.fontSize + 16f;
+            var panel = new Rect(10f, 10f, panelWidth, panelHeight);
+            Color previousColor = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.72f);
+            GUI.DrawTexture(panel, Texture2D.whiteTexture);
+            GUI.color = previousColor;
+            GUI.Label(new Rect(panel.x + 12f, panel.y, panel.width - 24f, panel.height), text, healthStyle);
+            return;
+        }
 
         float width = Mathf.Min(440f, Screen.width - 20f);
         float height = Mathf.Min(300f, Screen.height - 20f);
@@ -142,8 +156,4 @@ public class PlayerHealth : MonoBehaviour
         Cursor.visible = previousCursorVisible;
     }
 
-    void HealthUpdate()
-    {
-        HealthText.text = "Health: " + health; //updates health display
-    }
 }

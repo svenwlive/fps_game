@@ -1,0 +1,15 @@
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\bin\Debug\net10.0\HealthHud.exe
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\bin\Debug\net10.0\HealthHud.deps.json
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\bin\Debug\net10.0\HealthHud.runtimeconfig.json
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\bin\Debug\net10.0\HealthHud.dll
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\bin\Debug\net10.0\HealthHud.pdb
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\HealthHud.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\HealthHud.AssemblyInfoInputs.cache
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\HealthHud.AssemblyInfo.cs
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\HealthHud.csproj.CoreCompileInputs.cache
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\HealthHud.sourcelink.json
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\HealthHud.dll
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\refint\HealthHud.dll
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\HealthHud.pdb
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\HealthHud.genruntimeconfig.cache
+C:\Users\svenw\Documents\GitHub\fps_game\Tests\HealthHud\obj\Debug\net10.0\ref\HealthHud.dll

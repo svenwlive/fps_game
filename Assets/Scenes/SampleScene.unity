@@ -6345,7 +6345,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04cbcb145c5367a4aaf1899f0433c3ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sensitivity: 1000
+  sensitivity: 640.5
 --- !u!4 &964569293 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7994669911740974503, guid: 200245ac09257bb4ead74ef8f94242f1, type: 3}
