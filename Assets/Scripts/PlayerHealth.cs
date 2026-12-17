@@ -29,9 +29,16 @@ public class PlayerHealth : MonoBehaviour
         if (gameOver) return;
         if (col.CompareTag("Enemy"))
         {
+            var enemy = col.GetComponentInParent<WaveEnemy>();
+            if (enemy != null && !enemy.TryContact()) return;
             health--;
             HealthUpdate();
-            Destroy(col.gameObject); //destroy enemy on contact after receiving damage
+            if (enemy != null)
+            {
+                enemy.ReportContact(health > 0);
+                Destroy(enemy.gameObject);
+            }
+            else Destroy(col.gameObject);
 
             if (health <= 0)
             {
@@ -57,9 +64,22 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    public void ShowVictory()
+    {
+        EndGame(true);
+    }
+
     void ShowGameOver()
     {
+        if (WaveDirector.Instance != null) WaveDirector.Instance.PlayerDied();
+        EndGame(false);
+    }
+
+    bool victory;
+    void EndGame(bool won)
+    {
         if (gameOver) return;
+        victory = won;
         gameOver = true;
         previousCursorLock = Cursor.lockState;
         previousCursorVisible = Cursor.visible;
@@ -81,7 +101,7 @@ public class PlayerHealth : MonoBehaviour
         title.alignment = TextAnchor.MiddleCenter;
         title.fontSize = Mathf.RoundToInt(Mathf.Clamp(height * 0.2f, 20f, 44f));
         title.normal.textColor = Color.white;
-        GUI.Label(new Rect(x, y + height * 0.12f, width, height * 0.35f), "GAME OVER", title);
+        GUI.Label(new Rect(x, y + height * 0.12f, width, height * 0.35f), victory ? "VICTORY" : "GAME OVER", title);
         var button = new GUIStyle(GUI.skin.button);
         button.fontSize = Mathf.RoundToInt(Mathf.Clamp(height * 0.12f, 16f, 26f));
         if (GUI.Button(new Rect(x + width * 0.2f, y + height * 0.58f, width * 0.6f, height * 0.25f), "Restart", button))
