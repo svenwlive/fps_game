@@ -17,6 +17,7 @@ public class Shoot : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (Time.timeScale == 0f) return;
         if (Input.GetMouseButtonDown(0)) //when left mouse button is clicked
         {
             GameObject b = Instantiate(bulletPrefab, shootPoint.position, shootPoint.rotation); //spawn bullet at shootPoint position and rotation

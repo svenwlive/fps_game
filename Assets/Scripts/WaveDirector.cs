@@ -84,7 +84,7 @@ public sealed class WaveDirector : MonoBehaviour
 
     void LateUpdate()
     {
-        if (progress == null) return;
+        if (progress == null || PlayerHealth.IsPaused) return;
         bool wasWaiting = progress.State == WaveState.Waiting;
         progress.AdvanceTime(Time.deltaTime);
         if (wasWaiting && progress.State == WaveState.Active)
@@ -163,7 +163,7 @@ public sealed class WaveDirector : MonoBehaviour
 
     void OnGUI()
     {
-        if (progress == null || progress.State == WaveState.Victory || progress.State == WaveState.Defeat) return;
+        if (PlayerHealth.IsPaused || progress == null || progress.State == WaveState.Victory || progress.State == WaveState.Defeat) return;
         var style = new GUIStyle(GUI.skin.label);
         style.alignment = TextAnchor.MiddleCenter;
         style.fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.035f), 18, 32);

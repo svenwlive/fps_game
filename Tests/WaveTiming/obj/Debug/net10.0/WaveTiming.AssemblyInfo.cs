@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WaveTiming")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+323181b3ceeee0b82d89a4f1b80f5dc523e60e23")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4b9e89c34c6fe164c443e1fe2d6d1fa5c5252720")]
 [assembly: System.Reflection.AssemblyProductAttribute("WaveTiming")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WaveTiming")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

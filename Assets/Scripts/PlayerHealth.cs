@@ -4,11 +4,15 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
 
+[DefaultExecutionOrder(-100)]
 public class PlayerHealth : MonoBehaviour
 {
     public int health = 3;
     public TMP_Text HealthText;
     bool gameOver;
+    public static bool IsPaused { get; private set; }
+    bool ownsPause;
+    float previousTimeScale;
     CursorLockMode previousCursorLock;
     bool previousCursorVisible;
     
@@ -22,12 +26,34 @@ public class PlayerHealth : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        if (!gameOver && Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (ownsPause) Resume();
+            else if (!IsPaused && Time.timeScale > 0f)
+            {
+                previousTimeScale = Time.timeScale;
+                previousCursorLock = Cursor.lockState;
+                previousCursorVisible = Cursor.visible;
+                ownsPause = IsPaused = true;
+                Time.timeScale = 0f;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+        }
+    }
+
+    void Resume()
+    {
+        if (!ownsPause) return;
+        ownsPause = IsPaused = false;
+        Time.timeScale = previousTimeScale;
+        Cursor.lockState = previousCursorLock;
+        Cursor.visible = previousCursorVisible;
     }
 
     void OnTriggerEnter(Collider col)
     {
-        if (gameOver) return;
+        if (gameOver || IsPaused) return;
         if (col.CompareTag("Enemy"))
         {
             var enemy = col.GetComponentInParent<WaveEnemy>();
@@ -66,7 +92,7 @@ public class PlayerHealth : MonoBehaviour
     float finalWaveDuration;
     public void ShowVictory(float totalDuration, float waveDuration)
     {
-        if (gameOver) return;
+        if (gameOver || IsPaused) return;
         victoryDuration = totalDuration;
         finalWaveDuration = waveDuration;
         EndGame(true);
@@ -74,6 +100,7 @@ public class PlayerHealth : MonoBehaviour
 
     void ShowGameOver()
     {
+        if (IsPaused) return;
         if (WaveDirector.Instance != null) WaveDirector.Instance.PlayerDied();
         EndGame(false);
     }
@@ -93,6 +120,32 @@ public class PlayerHealth : MonoBehaviour
 
     void OnGUI()
     {
+        if (ownsPause)
+        {
+            float w = Mathf.Min(400f, Screen.width - 20f);
+            float h = Mathf.Min(300f, Screen.height - 20f);
+            float px = (Screen.width - w) * 0.5f;
+            float py = (Screen.height - h) * 0.5f;
+            GUI.Box(new Rect(px, py, w, h), "");
+            var heading = new GUIStyle(GUI.skin.label);
+            heading.alignment = TextAnchor.MiddleCenter;
+            heading.fontSize = Mathf.RoundToInt(Mathf.Clamp(h * 0.16f, 20f, 42f));
+            heading.normal.textColor = Color.white;
+            GUI.Label(new Rect(px, py + h * 0.05f, w, h * 0.22f), "PAUSED", heading);
+            var choice = new GUIStyle(GUI.skin.button);
+            choice.fontSize = Mathf.RoundToInt(Mathf.Clamp(h * 0.09f, 16f, 26f));
+            if (GUI.Button(new Rect(px + w * 0.18f, py + h * 0.34f, w * 0.64f, h * 0.20f), "Resume", choice)) Resume();
+            if (GUI.Button(new Rect(px + w * 0.18f, py + h * 0.64f, w * 0.64f, h * 0.20f), "Exit Game", choice))
+            {
+                Resume();
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+#else
+                Application.Quit();
+#endif
+            }
+            return;
+        }
         if (!gameOver)
         {
             var healthStyle = new GUIStyle(GUI.skin.label);
@@ -149,6 +202,7 @@ public class PlayerHealth : MonoBehaviour
 
     void OnDestroy()
     {
+        Resume();
         // Avoid leaving the editor or another scene paused if this object is removed.
         if (!gameOver) return;
         Time.timeScale = 1f;

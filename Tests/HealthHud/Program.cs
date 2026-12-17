@@ -23,15 +23,43 @@ static class Test
         Call(q, "OnTriggerEnter", new Collider("Enemy"));
         GUI.labels.Clear(); Call(q, "OnGUI");
         Check(GUI.labels.Contains("Health: 2"), "HUD works without legacy TMP");
-        Console.WriteLine("Health HUD behavior passed");
+        Time.timeScale = 0.75f; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+        Input.escape = true; Call(q, "Update"); Input.escape = false;
+        Check(Time.timeScale == 0f && Cursor.visible && Cursor.lockState == CursorLockMode.None, "Escape pauses and releases cursor");
+        Input.escape = true; Call(q, "Update"); Input.escape = false;
+        Check(Time.timeScale == 0.75f && !Cursor.visible && Cursor.lockState == CursorLockMode.Locked, "Escape resumes and restores state");
+        Input.escape = true; Call(q, "Update"); Input.escape = false;
+        GUI.labels.Clear(); GUI.buttons.Clear(); Call(q, "OnGUI");
+        Check(GUI.labels.Contains("PAUSED") && GUI.buttons.Contains("Resume") && GUI.buttons.Contains("Exit Game"), "pause overlay provides both choices");
+        q.ShowVictory(1f, 1f); Call(q, "OnTriggerEnter", new Collider("Enemy"));
+        Check(q.health == 2, "outcomes and damage are suppressed while paused");
+        Call(q, "OnDestroy");
+        Check(Time.timeScale == 0.75f && !Cursor.visible && Cursor.lockState == CursorLockMode.Locked && !PlayerHealth.IsPaused, "destroy restores globals");
+        var r = new PlayerHealth(); Time.timeScale = 1f;
+        Input.escape = true; Call(r, "Update"); Input.escape = false;
+        GUI.click = "Resume"; Call(r, "OnGUI");
+        Check(!PlayerHealth.IsPaused && Time.timeScale == 1f, "Resume button resumes");
+        Input.escape = true; Call(r, "Update"); Input.escape = false;
+        GUI.click = "Exit Game"; Call(r, "OnGUI");
+        Check(Application.quit && !PlayerHealth.IsPaused && Time.timeScale == 1f, "Exit button restores globals and requests quit");
+        var ended = new PlayerHealth(); ended.ShowVictory(1f, 1f);
+        Input.escape = true; Call(ended, "Update"); Input.escape = false;
+        Check(!PlayerHealth.IsPaused && Time.timeScale == 0f, "Escape cannot pause or resume victory");
+        GUI.click = "Restart"; Call(ended, "OnGUI");
+        Check(Time.timeScale == 1f && UnityEngine.SceneManagement.SceneManager.loaded, "restart remains available");
+        Console.WriteLine("Health HUD and pause behavior passed");
     }
 }
 namespace TMPro { public class TMP_Text { public bool enabled = true; public string text = ""; } }
 namespace UnityEngine
 {
+    public class DefaultExecutionOrder : Attribute { public DefaultExecutionOrder(int n) {} }
     public class MonoBehaviour { protected static void Destroy(object o) {} }
     public class GameObject { }
     public class Collider { string tag; public GameObject gameObject = new(); public Collider(string t) { tag=t; } public bool CompareTag(string s) => tag==s; public T GetComponentInParent<T>() where T:class => null; }
+    public static class Application { public static bool quit; public static void Quit() { quit = true; } }
+    public enum KeyCode { Escape }
+    public static class Input { public static bool escape; public static bool GetKeyDown(KeyCode key) => escape; }
     public enum CursorLockMode { None, Locked }
     public static class Cursor { public static CursorLockMode lockState; public static bool visible; }
     public static class Time { public static float timeScale; }
@@ -45,10 +73,10 @@ namespace UnityEngine
     public class GUIContent { public string text; public GUIContent(string s) { text=s; } }
     public class GUISkin { public GUIStyle label = new(null), button = new(null); }
     public class Texture2D { public static Texture2D whiteTexture = new(); }
-    public static class GUI { public static GUISkin skin = new(); public static Color color; public static System.Collections.Generic.List<string> labels = new(); public static void Box(Rect r,string s) {} public static void Label(Rect r,string s,GUIStyle style) { labels.Add(s); } public static bool Button(Rect r,string s,GUIStyle style) => false; public static void DrawTexture(Rect r,Texture2D t) {} }
+    public static class GUI { public static GUISkin skin = new(); public static Color color; public static string click; public static System.Collections.Generic.List<string> labels = new(), buttons = new(); public static void Box(Rect r,string s) {} public static void Label(Rect r,string s,GUIStyle style) { labels.Add(s); } public static bool Button(Rect r,string s,GUIStyle style) { buttons.Add(s); if (click != s) return false; click = null; return true; } public static void DrawTexture(Rect r,Texture2D t) {} }
     public static class Mathf { public static float Min(float a,float b)=>Math.Min(a,b); public static float Max(float a,float b)=>Math.Max(a,b); public static float Clamp(float v,float a,float b)=>Math.Clamp(v,a,b); public static int Clamp(int v,int a,int b)=>Math.Clamp(v,a,b); public static int RoundToInt(float v)=>(int)Math.Round(v); }
 }
-namespace UnityEngine.SceneManagement { public struct Scene { public int buildIndex; public string path; } public static class SceneManager { public static Scene GetActiveScene()=>new(); public static void LoadScene(int i) {} } }
+namespace UnityEngine.SceneManagement { public struct Scene { public int buildIndex; public string path; } public static class SceneManager { public static bool loaded; public static Scene GetActiveScene()=>new(); public static void LoadScene(int i) { loaded = true; } } }
 class WaveEnemy { public GameObject gameObject = new(); public bool TryContact()=>true; public void ReportContact(bool b) {} }
 class SpikeHazard { }
 class WaveDirector { public static WaveDirector Instance; public void PlayerDied() {} }

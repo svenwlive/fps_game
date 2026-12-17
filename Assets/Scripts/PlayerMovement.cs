@@ -38,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (Time.timeScale == 0f) return;
         //ground check
         isGrounded = cc.isGrounded;
         if (isGrounded && velocity.y < 0)

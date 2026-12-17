@@ -27,6 +27,7 @@ public class PlayerMove : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f) return;
         // Ground check
         isGrounded = cc.isGrounded;
         if (isGrounded && velocity.y < 0)
