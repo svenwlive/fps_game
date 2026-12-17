@@ -36,6 +36,16 @@ public class PlayerHealth : MonoBehaviour
             }
         }
 
+        if (col.GetComponentInParent<SpikeHazard>() != null)
+        {
+            health--;
+            HealthUpdate();
+            if (health <= 0)
+            {
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
+        }
+
         if (col.CompareTag("Healthpack"))
         {
             health++;
