@@ -7,7 +7,10 @@ using TMPro;
 public class PlayerHealth : MonoBehaviour
 {
     public int health = 3;
-    public TMP_Text HealthText; 
+    public TMP_Text HealthText;
+    bool gameOver;
+    CursorLockMode previousCursorLock;
+    bool previousCursorVisible;
     
     // Start is called before the first frame update
     void Start()
@@ -23,6 +26,7 @@ public class PlayerHealth : MonoBehaviour
 
     void OnTriggerEnter(Collider col)
     {
+        if (gameOver) return;
         if (col.CompareTag("Enemy"))
         {
             health--;
@@ -31,8 +35,7 @@ public class PlayerHealth : MonoBehaviour
 
             if (health <= 0)
             {
-                // restart same scene
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                ShowGameOver();
             }
         }
 
@@ -42,7 +45,7 @@ public class PlayerHealth : MonoBehaviour
             HealthUpdate();
             if (health <= 0)
             {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                ShowGameOver();
             }
         }
 
@@ -52,6 +55,59 @@ public class PlayerHealth : MonoBehaviour
             HealthUpdate();
             Destroy(col.gameObject); //destroy healthpack on contact after receiving health
         }
+    }
+
+    void ShowGameOver()
+    {
+        if (gameOver) return;
+        gameOver = true;
+        previousCursorLock = Cursor.lockState;
+        previousCursorVisible = Cursor.visible;
+        Time.timeScale = 0f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    void OnGUI()
+    {
+        if (!gameOver) return;
+
+        float width = Mathf.Min(440f, Screen.width - 20f);
+        float height = Mathf.Min(220f, Screen.height - 20f);
+        float x = (Screen.width - width) / 2f;
+        float y = (Screen.height - height) / 2f;
+        GUI.Box(new Rect(x, y, width, height), "");
+        var title = new GUIStyle(GUI.skin.label);
+        title.alignment = TextAnchor.MiddleCenter;
+        title.fontSize = Mathf.RoundToInt(Mathf.Clamp(height * 0.2f, 20f, 44f));
+        title.normal.textColor = Color.white;
+        GUI.Label(new Rect(x, y + height * 0.12f, width, height * 0.35f), "GAME OVER", title);
+        var button = new GUIStyle(GUI.skin.button);
+        button.fontSize = Mathf.RoundToInt(Mathf.Clamp(height * 0.12f, 16f, 26f));
+        if (GUI.Button(new Rect(x + width * 0.2f, y + height * 0.58f, width * 0.6f, height * 0.25f), "Restart", button))
+        {
+            gameOver = false;
+            Time.timeScale = 1f;
+            Cursor.lockState = previousCursorLock;
+            Cursor.visible = previousCursorVisible;
+            var scene = SceneManager.GetActiveScene();
+#if UNITY_EDITOR
+            // The project may be played in the editor before scenes are added to Build Settings.
+            if (scene.buildIndex < 0)
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+            else
+#endif
+                SceneManager.LoadScene(scene.buildIndex);
+        }
+    }
+
+    void OnDestroy()
+    {
+        // Avoid leaving the editor or another scene paused if this object is removed.
+        if (!gameOver) return;
+        Time.timeScale = 1f;
+        Cursor.lockState = previousCursorLock;
+        Cursor.visible = previousCursorVisible;
     }
 
     void HealthUpdate()
